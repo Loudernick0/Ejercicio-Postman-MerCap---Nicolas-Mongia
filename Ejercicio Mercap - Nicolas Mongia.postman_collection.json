@@ -1,0 +1,145 @@
+{
+	"info": {
+		"_postman_id": "d7cbec31-4edd-490c-b2fb-dc54c12ad6b2",
+		"name": "Ejercicio Mercap - Nicolas Mongia",
+		"description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47402184",
+		"_collection_link": "https://loudernick0-8035950.postman.co/workspace/Nicolas-Mongia's-Workspace~456ebdb3-07ad-475b-892b-eb85cadfc5c8/collection/47402184-d7cbec31-4edd-490c-b2fb-dc54c12ad6b2?action=share&source=collection_link&creator=47402184"
+	},
+	"item": [
+		{
+			"name": "Consulta de Bonos",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"//se valida codigo 200",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"// se valida que sea un OK",
+							"pm.test(\"Status code name has string\", function () {",
+							"\tpm.response.to.have.status(\"OK\");",
+							"});",
+							"",
+							"let response = pm.response.json();",
+							"",
+							"// se valida correcto Schema",
+							"let schema = {",
+							"        type: \"object\",",
+							"        required: [\"shortName\", \"name\", \"debtType\", \"links\"],",
+							"        properties: {",
+							"            shortName: { type: \"string\" },",
+							"            name: { type: \"string\" },",
+							"            debtType: { type: \"string\" },",
+							"            links: {",
+							"                type: \"object\",",
+							"                required: [",
+							"                    \"coupons\",",
+							"                    \"identifiers\",",
+							"                    \"self\",",
+							"                    \"issueConditions\",",
+							"                    \"paymentSummary\"",
+							"                ],",
+							"                properties: {",
+							"                    coupons: { type: \"string\", format: \"uri\" },",
+							"                    identifiers: { type: \"string\", format: \"uri\" },",
+							"                    self: { type: \"string\", format: \"uri\" },",
+							"                    issueConditions: { type: \"string\", format: \"uri\" },",
+							"                    paymentSummary: { type: \"string\", format: \"uri\" }",
+							"                },",
+							"                additionalProperties: false",
+							"            }",
+							"        },",
+							"        additionalProperties: false",
+							"    };",
+							"",
+							"// se valida corecto Schema ",
+							"pm.test('Verify Schema is valid', function () {",
+							"\tpm.response.to.have.jsonSchema(schema);",
+							"});",
+							"// se valida campo Short Name",
+							"pm.test(\"Verify Short name is equal to 'AL30'\", function () {",
+							"    pm.expect(response.shortName).to.be.eql('AL30');",
+							"});",
+							"//Se valida campo name",
+							"pm.test(\"Verify name is 'Bono (canje 2020) 2030 u$s Step-up (Ley Argentina) (AL30)'\", function () {",
+							"    pm.expect(response.name).to.eql(\"Bono (canje 2020) 2030 u$s Step-up (Ley Argentina) (AL30)\");",
+							"});",
+							"//Se valida campo debtType",
+							"pm.test(\"debtType is 'Título Público'\", function () {",
+							"    pm.expect(response.debtType).to.eql(\"Título Público\");",
+							"});",
+							"",
+							"//se guardan datos de respuesta en Variables de entorno para usos futuros",
+							"pm.environment.set(\"Bond_shortName\", jsonData.shortName);",
+							"pm.environment.set(\"bond_name\", jsonData.name);",
+							"pm.environment.set(\"bond_debtType\", jsonData.debtType);",
+							"pm.environment.set(\"coupons_url\", jsonData.links.coupons);",
+							"pm.environment.set(\"identifiers_url\", jsonData.links.identifiers);",
+							"pm.environment.set(\"issueConditions_url\", jsonData.links.issueConditions);",
+							"pm.environment.set(\"paymentSummary_url\", jsonData.links.paymentSummary);",
+							"",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCATION}}/bonds/{{AL30}} ",
+					"host": [
+						"{{LOCATION}}"
+					],
+					"path": [
+						"bonds",
+						"{{AL30}} "
+					]
+				},
+				"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+			},
+			"response": []
+		},
+		{
+			"name": "Post data",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Successful POST request\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"});",
+							""
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": ""
+				},
+				"description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+			},
+			"response": []
+		}
+	]
+}
